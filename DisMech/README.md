@@ -97,9 +97,11 @@ python code/run_release.py \
 ```
 
 The fetcher resolves the requested ref to a commit, lists files from the
-recursive Git tree, fails if GitHub reports a truncated tree, downloads from
-that exact ref, and writes a manifest with both upstream blob SHAs and local
-SHA-256 hashes.
+recursive Git tree, fails if GitHub reports a truncated tree, excludes
+`*.history.yaml` audit sidecars by default, downloads active disorder records
+from that exact ref, and writes a manifest with both upstream blob SHAs and
+local SHA-256 hashes. Pass `--include-history` directly to `fetch_corpus.py`
+only when those audit sidecars are the intended translation inputs.
 
 This matters because GitHub's directory Contents API returns at most 1,000
 entries and because downloading from `main` while labeling output with a tag is
