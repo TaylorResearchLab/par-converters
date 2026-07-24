@@ -1,0 +1,127 @@
+# Compact test fixture derived from DisMech's Danon disease record.
+# It exercises representative source structures; it is not a complete record
+# and must not be treated as an independently validated scientific assertion.
+name: Danon disease
+creation_date: '2026-02-03T19:04:58Z'
+updated_date: '2026-05-19T12:13:45Z'
+category: Mendelian
+disease_term:
+  preferred_term: Danon disease
+  term:
+    id: MONDO:0010281
+    label: Danon disease
+references:
+  - reference: PMID:32134616
+    title: Danon Disease.
+    tags: [GeneReviews]
+description: >
+  Danon disease is an X-linked dominant disorder caused by pathogenic variants
+  in LAMP2 and associated with defective autophagosome-lysosome fusion.
+inheritance:
+  - name: X-linked dominant
+    description: Danon disease is inherited as an X-linked dominant trait.
+    evidence:
+      - reference: DOI:10.1111/nan.12587
+        supports: SUPPORT
+        evidence_source: OTHER
+        snippet: inherited as an X
+        explanation: Confirms the source record's inheritance statement.
+pathophysiology:
+  - name: LAMP2 protein deficiency
+    description: >
+      Mutations in LAMP2 lead to deficiency of lysosome-associated membrane
+      protein 2 and impaired autophagosome-lysosome fusion.
+    gene:
+      preferred_term: LAMP2
+      term:
+        id: hgnc:6501
+        label: LAMP2
+    molecular_functions:
+      - preferred_term: protein-macromolecule adaptor activity
+        term:
+          id: GO:0030674
+          label: protein-macromolecule adaptor activity
+    cell_types:
+      - preferred_term: cardiomyocyte
+        term:
+          id: CL:0000746
+          label: cardiac muscle cell
+    biological_processes:
+      - preferred_term: lysosome organization
+        term:
+          id: GO:0007040
+          label: lysosome organization
+    downstream:
+      - target: Impaired autophagosome-lysosome fusion
+        description: The source record describes this as a downstream event.
+    evidence:
+      - reference: PMID:25589223
+        supports: SUPPORT
+        evidence_source: OTHER
+        snippet: LAMP-2 is required for the maturation of
+        explanation: Evidence copied from the source fixture.
+phenotypes:
+  - name: Hypertrophic cardiomyopathy
+    description: A principal cardiac manifestation represented in the source.
+    phenotype_term:
+      preferred_term: Hypertrophic cardiomyopathy
+      term:
+        id: HP:0001639
+        label: Hypertrophic cardiomyopathy
+    evidence:
+      - reference: PMID:34737089
+        supports: SUPPORT
+        evidence_source: OTHER
+        snippet: triad of hypertrophic cardiomyopathy
+        explanation: Evidence copied from the source fixture.
+genetic:
+  - name: LAMP2 mutations
+    association: Causative
+    gene_term:
+      preferred_term: LAMP2
+      term:
+        id: hgnc:6501
+        label: LAMP2
+    notes: The source record represents loss-of-function LAMP2 variants.
+    evidence:
+      - reference: PMID:25589223
+        supports: SUPPORT
+        evidence_source: OTHER
+        snippet: Danon disease is caused by loss-of-function mutations
+        explanation: Evidence copied from the source fixture.
+treatments:
+  - name: Heart transplantation
+    description: A treatment represented in the source record.
+    treatment_term:
+      preferred_term: organ transplantation
+      term:
+        id: MAXO:0010039
+        label: organ transplantation
+    evidence:
+      - reference: PMID:19318653
+        supports: SUPPORT
+        evidence_source: HUMAN_CLINICAL
+        snippet: early intervention with heart
+        explanation: Evidence copied from the source fixture.
+biochemical:
+  - name: Elevated creatine kinase measurement
+    presence: INCREASED
+    biomarker_term:
+      preferred_term: Creatine Kinase Measurement
+      term:
+        id: NCIT:C64489
+        label: Creatine Kinase Measurement
+clinical_trials:
+  - name: NCT03882437
+    phase: PHASE_I
+    target_phenotypes:
+      - preferred_term: Hypertrophic cardiomyopathy
+        term:
+          id: HP:0001639
+          label: Hypertrophic cardiomyopathy
+    evidence:
+      - reference: clinicaltrials:NCT03882437
+        supports: SUPPORT
+        evidence_source: HUMAN_CLINICAL
+        explanation: Clinical-trial source reference carried from the fixture.
+datasets: []

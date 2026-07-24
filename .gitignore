@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+.env
+.DS_Store
+
+# Downloaded source corpora and generated run workspaces
+DisMech/.work/
+DisMech/corpus_*/
+DisMech/reports/generated/
