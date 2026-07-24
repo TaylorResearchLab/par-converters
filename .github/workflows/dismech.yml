@@ -1,0 +1,88 @@
+name: DisMech PAR translation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "DisMech/**"
+      - ".github/workflows/dismech.yml"
+  pull_request:
+    paths:
+      - "DisMech/**"
+      - ".github/workflows/dismech.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: DisMech/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r DisMech/requirements.txt
+      - name: Run translator tests
+        working-directory: DisMech
+        run: python -m unittest discover -s tests -v
+      - name: Translate example with JKG schema conformance
+        working-directory: DisMech
+        run: |
+          python code/dismech_to_par.py \
+            examples/input/Danon_disease.fixture.yaml \
+            --profile profiles/dismech.source-profile.yaml \
+            --release fixture-derived-from-main-file-blob-fc6874405bf61075489730ad8fc624887b662692 \
+            --schema schema/JKG_Schema.json \
+            --out /tmp/Danon_disease.par.jkg.json
+      - name: Run JKG schema negative controls
+        working-directory: DisMech
+        run: |
+          python code/schema_negative_controls.py \
+            --record examples/input/Danon_disease.fixture.yaml \
+            --profile profiles/dismech.source-profile.yaml \
+            --schema schema/JKG_Schema.json \
+            --release fixture-derived-from-main-file-blob-fc6874405bf61075489730ad8fc624887b662692
+
+  pinned-corpus:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: DisMech/requirements.txt
+      - name: Install dependencies
+        run: python -m pip install -r DisMech/requirements.txt
+      - name: Translate complete pinned DisMech release
+        working-directory: DisMech
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python code/run_release.py \
+            --ref v0.1.28 \
+            --work-dir .work/v0.1.28 \
+            --report-dir reports/generated/v0.1.28
+      - name: Publish run summary
+        if: always()
+        working-directory: DisMech
+        run: |
+          if test -f reports/generated/v0.1.28/summary.json; then
+            echo '## DisMech v0.1.28 translation report' >> "$GITHUB_STEP_SUMMARY"
+            echo '```json' >> "$GITHUB_STEP_SUMMARY"
+            cat reports/generated/v0.1.28/summary.json >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload reproducibility report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dismech-v0.1.28-translation-report
+          path: DisMech/reports/generated/v0.1.28/
+          if-no-files-found: error

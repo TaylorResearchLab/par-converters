@@ -1,0 +1,51 @@
+sab: DISMECH
+transform_sab: DISMECH_X
+name: Disorder Mechanisms Knowledge Base
+source_url: https://github.com/monarch-initiative/dismech
+carry_predicate: carries
+
+subject:
+  id_path: disease_term.term.id
+  label_path: disease_term.term.label
+  labels: [Disease]
+
+node_labels:
+  Disease: A disorder record represented by DisMech.
+  Mechanism: A named pathophysiology item represented by DisMech.
+  Phenotype: A clinical phenotype item represented by DisMech.
+  Treatment: A treatment item represented by DisMech.
+  Gene: A genetic association item represented by DisMech.
+
+rel_labels:
+  pathophysiology: Links a disease record to an item in DisMech Disease.pathophysiology.
+  phenotypes: Links a disease record to an item in DisMech Disease.phenotypes.
+  treatments: Links a disease record to an item in DisMech Disease.treatments.
+  genetic: Links a disease record to an item in DisMech Disease.genetic.
+
+sections:
+  - path: pathophysiology
+    predicate: pathophysiology
+    labels: [Mechanism]
+  - path: phenotypes
+    term_field: phenotype_term
+    predicate: phenotypes
+    labels: [Phenotype]
+  - path: treatments
+    term_field: treatment_term
+    predicate: treatments
+    labels: [Treatment]
+  - path: genetic
+    term_field: gene_term
+    predicate: genetic
+    labels: [Gene]
+
+identity:
+  mint:
+    enabled: true
+    status: provisional
+    assigned_by: dismech_to_par
+    note: >-
+      Technical identity only. DisMech declares several names as identifiers in
+      its LinkML schema but does not issue CURIEs for every item. DISMECH_X ids
+      are assigned by this translator and must not be represented as
+      source-issued DisMech identifiers.

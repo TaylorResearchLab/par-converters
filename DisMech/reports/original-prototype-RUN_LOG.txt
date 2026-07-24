@@ -1,0 +1,56 @@
+PAR/JKG DEMONSTRATION PACKAGE — RUN LOG
+generated: 2026-07-24T11:44:41Z
+python:    Python 3.12.3
+
+=== FILE CHECKSUMS ===
+02a1039153d9c66b61c616399ba0371b  ./code/corpus_report.py
+8a98e7bf063fe8fb31fc5f7133c47a45  ./code/dismech_to_jkg.py
+b06ce8f7f2c39aa5daa68acd1f5de0ff  ./code/fetch_corpus.py
+d7924851cb7601acab28acf80cda564f  ./code/par_compile.py
+2da7d2b1bc655cca5f4a8581c5e3598f  ./inputs/Asthma.yaml
+9e05791ac8d9927792f3fab33145cb03  ./inputs/Danon_disease.yaml
+eb994cb7b8cb7379f093fb71a70d44af  ./inputs/Stargardt_Disease.yaml
+7234f8f889a32ed112f768b1bf357afd  ./inputs/materials_specimen_INPUT.yaml
+5f2575c517b834e48137ca0034eda5c6  ./profiles/dismech.source-profile.yaml
+a3386e69fba1eb5f23042f78966db652  ./profiles/materials_test.source-profile.yaml
+dc8a661b11aacd18b75ec964f459fa8a  ./schema/JKG_Schema.json
+
+=== 1. SINGLE-RECORD COMPILE + JKG SCHEMA VALIDATION ===
+Danon_disease        
+Asthma               
+Stargardt_Disease    
+materials_specimen   
+
+=== 2. CORPUS: ALL 1000 DISMECH RECORDS ===
+corpus:   1000 files -> 1000 valid, 0 invalid, 0 crashed
+nodes:    median 73  range 13-509
+rels:     median 478  range 26-4246
+missing disease_term.term.id: 15  e.g. ['AIP-related_pituitary_adenoma_predisposition.yaml', 'Adenovirus_Respiratory_Infection.yaml', 'Arsenic_Poisoning.yaml']
+keys:     47 top-level, 28 inside pathophysiology
+          4 modeled, 41 carried
+wrote:    outputs/dismech_corpus_coverage.csv, outputs/dismech_corpus_per_file.csv
+
+=== 3. GRAPH-LEVEL CHECKS (not expressible in JSON Schema) ===
+dangling relationship endpoints : 0/1000 records
+conflicting duplicate node ids  : 0/1000 records
+mechanism count mismatch        : 0/1000 records (5392 mechanisms)
+Concept namespaces: {'HP': 11308, 'DISMECH_X': 6425, 'GO': 5299, 'MAXO': 2407, 'CL': 2320, 'hgnc': 2217, 'MONDO': 2105, 'NCIT': 1734, 'UBERON': 1046, 'CHEBI': 450, 'NCBITaxon': 270, 'ECTO': 62}
+
+=== 4. NEGATIVE CONTROLS (validator must reject) ===
+  baseline (unmodified)                        0 errors
+  Concept with sab removed                     1 errors
+  valuestr without attribute                   1 errors
+  rel_label with uppercase                     1 errors
+  Term id matching CURIE pattern               1 errors
+  CODE relationship missing tty                1 errors
+
+=== 5. OUTPUTS WRITTEN ===
+total 1780
+drwxr-xr-x 1 claude ubuntu      0 Jul 24 11:47 .
+drwxr-xr-x 1 claude ubuntu      0 Jul 24 11:44 ..
+-rw-r--r-- 1 claude ubuntu 832176 Jul 24 11:44 Asthma.jkg.json
+-rw-r--r-- 1 claude ubuntu 319015 Jul 24 11:44 Danon_disease.jkg.json
+-rw-r--r-- 1 claude ubuntu 595480 Jul 24 11:44 Stargardt_Disease.jkg.json
+-rw-r--r-- 1 claude ubuntu   3379 Jul 24 11:47 dismech_corpus_coverage.csv
+-rw-r--r-- 1 claude ubuntu  51001 Jul 24 11:47 dismech_corpus_per_file.csv
+-rw-r--r-- 1 claude ubuntu  10797 Jul 24 11:44 materials_specimen.jkg.json
