@@ -65,7 +65,12 @@ def resolve_ref(ref: str, *, token: str | None = None) -> tuple[str, str]:
         raise FetchError(f"unexpected commit response while resolving ref {ref!r}") from exc
 
 
-def list_disorder_blobs(tree_sha: str, *, token: str | None = None) -> list[dict[str, str]]:
+def list_disorder_blobs(
+    tree_sha: str,
+    *,
+    token: str | None = None,
+    include_history: bool = False,
+) -> list[dict[str, str]]:
     tree = request_json(f"{API_ROOT}/git/trees/{tree_sha}?recursive=1", token=token)
     if tree.get("truncated"):
         raise FetchError(
@@ -81,6 +86,7 @@ def list_disorder_blobs(tree_sha: str, *, token: str | None = None) -> list[dict
             and isinstance(path, str)
             and path.startswith(prefix)
             and path.endswith(".yaml")
+            and (include_history or not path.endswith(".history.yaml"))
         ):
             blobs.append({"path": path, "blob_sha": str(item["sha"])})
 
@@ -138,6 +144,11 @@ def main() -> None:
     parser.add_argument("--manifest", type=Path, help="manifest path; defaults inside --out")
     parser.add_argument("--workers", type=int, default=12)
     parser.add_argument("--sample", type=int, help="deterministic sample size for development only")
+    parser.add_argument(
+        "--include-history",
+        action="store_true",
+        help="also fetch *.history.yaml audit sidecars; excluded by default",
+    )
     parser.add_argument("--seed", type=int, default=7)
     parser.add_argument(
         "--clean",
@@ -150,7 +161,20 @@ def main() -> None:
     manifest_path = args.manifest or (args.out / "corpus_manifest.json")
 
     commit_sha, tree_sha = resolve_ref(args.ref, token=token)
-    blobs = list_disorder_blobs(tree_sha, token=token)
+    all_yaml_blobs = list_disorder_blobs(tree_sha, token=token, include_history=True)
+    history_count = sum(
+        1 for item in all_yaml_blobs if item["path"].endswith(".history.yaml")
+    )
+    active_count = len(all_yaml_blobs) - history_count
+    blobs = (
+        all_yaml_blobs
+        if args.include_history
+        else [
+            item
+            for item in all_yaml_blobs
+            if not item["path"].endswith(".history.yaml")
+        ]
+    )
     total_available = len(blobs)
 
     if args.sample is not None:
@@ -167,7 +191,8 @@ def main() -> None:
 
     print(
         f"resolved {args.ref} -> commit {commit_sha}; "
-        f"{total_available} disorder YAML files in complete tree",
+        f"{active_count} active disorder YAML files and {history_count} history sidecars "
+        f"in complete tree; selected {total_available}",
         file=sys.stderr,
     )
     if args.sample is not None:
@@ -208,7 +233,11 @@ def main() -> None:
         "resolved_commit_sha": commit_sha,
         "resolved_tree_sha": tree_sha,
         "tree_truncated": False,
-        "total_disorder_files_at_ref": total_available,
+        "total_yaml_files_under_kb_disorders_at_ref": len(all_yaml_blobs),
+        "active_disorder_files_at_ref": active_count,
+        "history_sidecar_files_at_ref": history_count,
+        "history_sidecars_included": args.include_history,
+        "total_disorder_files_at_ref": active_count,
         "selected_file_count": len(records),
         "sample": args.sample is not None,
         "sample_seed": args.seed if args.sample is not None else None,
