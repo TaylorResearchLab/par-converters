@@ -118,6 +118,28 @@ class FetcherTests(unittest.TestCase):
             blobs = fetcher.list_disorder_blobs("tree")
         self.assertEqual(1005, len(blobs))
 
+    def test_history_sidecars_are_excluded_by_default(self) -> None:
+        fake_tree = {
+            "truncated": False,
+            "tree": [
+                {
+                    "path": "kb/disorders/Disease.yaml",
+                    "type": "blob",
+                    "sha": "active",
+                },
+                {
+                    "path": "kb/disorders/Disease.history.yaml",
+                    "type": "blob",
+                    "sha": "history",
+                },
+            ],
+        }
+        with mock.patch.object(fetcher, "request_json", return_value=fake_tree):
+            active = fetcher.list_disorder_blobs("tree")
+            all_yaml = fetcher.list_disorder_blobs("tree", include_history=True)
+        self.assertEqual(["kb/disorders/Disease.yaml"], [item["path"] for item in active])
+        self.assertEqual(2, len(all_yaml))
+
 
 if __name__ == "__main__":
     unittest.main()
